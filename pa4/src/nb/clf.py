@@ -51,9 +51,11 @@ class LabelNode(object):
     def fit(self: LabelNode,
             y_gt: np.ndarray,
             m: int) -> None:
-        # TODO: turn the grount truth into a smoothed histogram and set 'self.probs'
-        # you are using 'additive smoothing' with additive coefficient 'm'
-        ...
+
+        counts = np.bincount(y_gt)
+        smoothed = counts + m
+        self.probs = smoothed / smoothed.sum()
+
 
     def logprobs(self: LabelNode) -> np.ndarray:
         return np.log(self.probs)
@@ -78,14 +80,26 @@ class FeatureNode(object):
             X_col: np.ndarray,
             y_gt: np.ndarray,
             m: int) -> None:
-        # TODO: populate 'self.table' with either a list of density objects or a 2d numpy array...one pmf per column
+        
         if self.feature.type == FeatureType.CONTINUOUS:
             # delegate to the density object...don't forget to get a fresh deepcopy of 'self.density' each time!
-            ...
+            self.table = []
+            for c in range(len(self.gt.domain())):
+                density = cp.deepcopy(self.density)
+                self.table.append(density.fit(X_col[y_gt == c]))
         else:
             # store your pmf per class value yourself as the columns of a table
             # don't forget to smooth!
-            ...
+            num_vals = len(self.feature.domain())
+            num_classes = len(self.gt.domain())
+            self.table = np.zeros((num_vals, num_classes))
+
+            for c in range(num_classes):
+                values = X_col[y_gt == c].astype(int)
+                counts = np.bincount(values, minlength=num_vals)
+                smoothed_counts = counts + m
+                self.table[:, c] = smoothed_counts / smoothed_counts.sum()
+
 
     def logprobs(self: FeatureNode,
                 x_feature: float) -> np.ndarray:
@@ -120,9 +134,17 @@ class NBC(Model):
 
     def _predict_logproba_sample(self: NBC,
                                  x_sample: np.ndarray) -> np.ndarray:
-        # TODO: calculate log(Pr[y|x_sample]) for each y
+        # calculate log(Pr[y|x_sample]) for each y
         # this needs to be returned as a row-vector where the columns are each ground truth value in order
-        return None
+
+        scores = self.prior.logprobs()
+
+        for node, value in zip(self.likelihoods, x_sample):
+            scores += node.logprobs(value)
+
+        evidence = np.logaddexp.reduce(scores)
+
+        return scores - evidence
 
     def predict_logproba(self: NBC,
                          X: np.ndarray) -> np.ndarray:

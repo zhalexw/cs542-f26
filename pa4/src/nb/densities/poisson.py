@@ -16,11 +16,12 @@ class Poisson(Density):
     def logprob(self: Poisson,
                 x: int) -> float:
         # TODO: calculate the logprob of the poisson distribution lambda^x e^{-lambda} / x!
-        return None
+        return x*np.log(self.lam) - self.lam - np.log(factorial(x))
 
     def fit(self: Poisson,
             X: np.ndarray) -> Density:
         # TODO: set 'self.lam' using its MLE estimate
+        self.lam = np.average(X)
         return self
 
     def parameters(self: Poisson) -> list[float]:

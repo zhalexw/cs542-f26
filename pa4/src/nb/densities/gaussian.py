@@ -16,11 +16,16 @@ class Gaussian(Density):
     def logprob(self: Gaussian,
                 x: float) -> float:
         # TODO: calculate the logprob of the gaussian distribution (1/sqrt{2 \pi var}) e^{-((x - \mu)^2/(2var))}
-        return None
+        stdev = np.sqrt(self.var)
+        return (-np.log(2*np.pi)/2) - np.log(stdev) - (((x-self.mu)**2)/(2*self.var))
 
     def fit(self: Gaussian,
             X: np.ndarray) -> Density:
         # TODO: set 'self.mu' and 'self.var' using their MLE estimates
+        self.mu = np.average(X)
+
+        stuffs = [(x-self.mu)**2 for x in X]
+        self.var = np.average(stuffs)
         return self
 
     def parameters(self: Gaussian) -> list[float]:

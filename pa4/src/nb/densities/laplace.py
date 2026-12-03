@@ -16,11 +16,14 @@ class Laplace(Density):
     def logprob(self: Laplace,
                 x: float) -> np.ndarray:
         # TODO: calculate the logprob of the laplace distribution (1/(2b)) e^{-(| x - \mu | / b)}
-        return None
+        return -np.log(2*self.b) - (np.abs(x-self.mu)/self.b)
 
     def fit(self: Laplace,
             X: np.ndarray) -> Density:
-        # TODO: set 'self.mu' and 'self.b' using their MLE estimates
+        self.mu = np.median(X)
+
+        stuffs = [np.abs(x-self.mu) for x in X]
+        self.b = np.average(stuffs)
         return self
 
     def parameters(self: Laplace) -> list[float]:

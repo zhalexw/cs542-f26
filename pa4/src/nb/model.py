@@ -19,7 +19,7 @@ class Model(ABC):
         ...
 
     @abstractmethod
-    def predict_proba(self: Model,
+    def predict_logproba(self: Model,
                       X: np.ndarray) -> np.ndarray:
         ...
 
