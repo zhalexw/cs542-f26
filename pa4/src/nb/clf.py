@@ -16,32 +16,6 @@ from .model import Model
 
 
 
-"""
-    In this assignment you will be doing additive smoothing to smooth your probability mass functions (e.g. histograms).
-    Additive smoothing is a type of smoothing that requires hyperparameter 'm'.
-
-    Let's say that you have already formed a histogram of counts:
-
-        [count(A), count(B), count(C), ...]
-
-    In order to turn these counts into a probability mass function, you would sum up all of the counts
-
-        cTotal = count(A) + count(B) + count(C) + ...
-
-    and then divide each entry by this sum:
-
-        [count(A) / cTotal, count(B) / cTotal, count(C) / cTotal, ...]
-
-    The way additive smoothing works is that we are going to add "pseudo"-counts 'm' to each entry *before* normalizing. So
-    the histogram of counts would look like:
-
-        [count(A) + m, count(B) + m, count(C) + m, ...]
-
-    and you would l1-normalize like normal. As m -> infinity the histogram -> uniform.
-
-"""
-
-
 class LabelNode(object):
     def __init__(self: LabelNode,
                  gt: GroundTruth) -> None:
@@ -138,12 +112,12 @@ class NBC(Model):
         # calculate log(Pr[y|x_sample]) for each y
         # this needs to be returned as a row-vector where the columns are each ground truth value in order
 
-        scores = self.prior.logprobs()
+        top = self.prior.logprobs()
         for node, value in zip(self.likelihoods, x_sample):
-            scores += node.logprobs(value)
+            top += node.logprobs(value)
 
-        evidence = np.logaddexp.reduce(scores)
-        return scores - evidence
+        #logxs = np.logaddexp.reduce(top)
+        return top #- logxs
 
     def predict_logproba(self: NBC,
                          X: np.ndarray) -> np.ndarray:
