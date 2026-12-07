@@ -52,7 +52,7 @@ class LabelNode(object):
             y_gt: np.ndarray,
             m: int) -> None:
 
-        counts = np.bincount(y_gt)
+        counts = np.bincount(y_gt, minlength=len(self.gt.domain()))
         smoothed = counts + m
         self.probs = smoothed / smoothed.sum()
 
@@ -66,13 +66,14 @@ class FeatureNode(object):
                  feature: Feature,
                  gt: GroundTruth,
                  density: Density = None) -> None:
+        
         self.feature = feature
         self.gt = gt
         self.density = density
 
         if self.feature.type == FeatureType.CONTINUOUS and density is None:
             raise RuntimeError(f"ERROR: feature {self.feature} is continuous and needs a density to be provided!")
-
+        
         # this is where you will store the conditional table
         self.table = None
 
@@ -138,12 +139,10 @@ class NBC(Model):
         # this needs to be returned as a row-vector where the columns are each ground truth value in order
 
         scores = self.prior.logprobs()
-
         for node, value in zip(self.likelihoods, x_sample):
             scores += node.logprobs(value)
 
         evidence = np.logaddexp.reduce(scores)
-
         return scores - evidence
 
     def predict_logproba(self: NBC,
