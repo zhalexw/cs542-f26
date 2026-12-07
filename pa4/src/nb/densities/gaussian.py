@@ -25,7 +25,7 @@ class Gaussian(Density):
         self.mu = np.average(X)
 
         stuffs = [(x-self.mu)**2 for x in X]
-        self.var = np.average(stuffs)
+        self.var = np.sum(stuffs) / (len(stuffs)-1)
         return self
 
     def parameters(self: Gaussian) -> list[float]:
