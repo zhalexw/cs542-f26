@@ -16,7 +16,9 @@ class Laplace(Density):
     def logprob(self: Laplace,
                 x: float) -> np.ndarray:
         # TODO: calculate the logprob of the laplace distribution (1/(2b)) e^{-(| x - \mu | / b)}
-        return -np.log(2*self.b) - (np.abs(x-self.mu)/self.b)
+        # A constant training column needs a positive scale for scoring.
+        scale = 1e-9 if self.b == 0 else self.b
+        return -np.log(2 * scale) - np.abs(x - self.mu) / scale
 
     def fit(self: Laplace,
             X: np.ndarray) -> Density:

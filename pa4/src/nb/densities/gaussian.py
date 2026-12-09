@@ -16,8 +16,9 @@ class Gaussian(Density):
     def logprob(self: Gaussian,
                 x: float) -> float:
         # TODO: calculate the logprob of the gaussian distribution (1/sqrt{2 \pi var}) e^{-((x - \mu)^2/(2var))}
-        stdev = np.sqrt(self.var)
-        return (-np.log(2*np.pi)/2) - np.log(stdev) - (((x-self.mu)**2)/(2*self.var))
+        # A constant training column needs a positive variance for scoring.
+        variance = 1e-9 if self.var == 0 else self.var
+        return -0.5 * (np.log(2 * np.pi * variance) + (x - self.mu) ** 2 / variance)
 
     def fit(self: Gaussian,
             X: np.ndarray) -> Density:
@@ -25,7 +26,7 @@ class Gaussian(Density):
         self.mu = np.average(X)
 
         stuffs = [(x-self.mu)**2 for x in X]
-        self.var = np.sum(stuffs) / (len(stuffs)-1)
+        self.var = np.sum(stuffs) / (len(stuffs)-1) if len(stuffs) > 1 else 0.0
         return self
 
     def parameters(self: Gaussian) -> list[float]:

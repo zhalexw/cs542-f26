@@ -1,7 +1,7 @@
 # SYSTEM IMPORTS
 from __future__ import annotations
 import numpy as np
-from scipy.special import factorial
+from scipy.special import gammaln, xlogy
 
 
 # PYTHON PROJECT IMPORTS
@@ -15,8 +15,7 @@ class Poisson(Density):
 
     def logprob(self: Poisson,
                 x: int) -> float:
-        # TODO: calculate the logprob of the poisson distribution lambda^x e^{-lambda} / x!
-        return x*np.log(self.lam) - self.lam - np.log(factorial(x))
+        return xlogy(x, self.lam) - self.lam - gammaln(x + 1)
 
     def fit(self: Poisson,
             X: np.ndarray) -> Density:
